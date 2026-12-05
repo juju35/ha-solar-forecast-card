@@ -79,7 +79,10 @@ export const pair = (file, extra = {}) => [
   { file: `${file}-dark`, theme: "dark", ...extra },
 ];
 
-export const launch = () => chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+// --disable-partial-raster: a repaint redraws whole tiles. With partial raster, only the changed area of a tile is
+// redrawn over its previous content, so anti-aliased edges depended on the frames drawn before (CI timing).
+export const launch = () =>
+  chromium.launch({ args: ["--disable-partial-raster"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 
 // A page ready to host a card: theme variables, the <ha-*> stand-ins and the card bundle loaded.
 // A new page per shot: the card's script declares top-level names, which cannot be evaluated twice in one page.
