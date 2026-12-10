@@ -269,3 +269,49 @@ test("the editor writes only what differs from the defaults", () => {
   assert.deepEqual(json(out), { type: "custom:solar-forecast-card", entity: "sensor.energy_production_today" });
   assert.ok(midnight(0) instanceof Date);
 });
+
+test("the editor sets its schema and labels again once the language's translations are in", () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...sf.SF_I18N.fr };
+  for (const k of Object.keys(fr)) sf.SF_I18N.fr[k] = sf.SF_I18N.en[k];
+  try {
+    const ed = new (sf.customElements.get("solar-forecast-card-editor"))();
+    const config = { type: "custom:solar-forecast-card", language: "fr" };
+    ed.setConfig(config);
+    ed.hass = makeHass({ now: NOW });
+    const form = ed.children[0];
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: "window_hours" }), sf.SF_I18N.en.ed_window_hours);
+    Object.assign(sf.SF_I18N.fr, fr);
+    // The redraw the translations loader asks for once the file is in.
+    ed.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.equal(form.computeLabel({ name: "window_hours" }), fr.ed_window_hours);
+    assert.notEqual(JSON.stringify(form.schema), JSON.stringify(schema), "the option labels are translated");
+    // Nothing changed: the form keeps its schema.
+    const kept = form.schema;
+    ed.setConfig(config);
+    ed.hass = makeHass({ now: NOW });
+    assert.equal(form.schema, kept);
+  } finally {
+    Object.assign(sf.SF_I18N.fr, fr);
+  }
+});
+
+test("charter: no filled button — the frosted zoom button of the banner kept, tiles with a 10 px radius", async () => {
+  for (const tag of ["solar-forecast-card", "solar-forecast-mini-card"]) {
+    const card = await make(tag, ENTITY);
+    const css = card.shadowRoot.innerHTML.match(/<style>([\s\S]*?)<\/style>/)[1];
+    // Every rule that styles a button (outside of hover) leaves its face see-through.
+    for (const [, sel, body] of css.matchAll(/([^{}]*(?:button|\.btn|\.zoom|\.nm)[^{}]*)\{([^}]*)\}/g)) {
+      if (/:hover/.test(sel)) continue;
+      const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+      if (!bg) continue;
+      // The mini card's zoom button sits on the illustrated banner: its frosted face stays.
+      if (/\.banner/.test(sel) && /^rgba\(255,\s*255,\s*255,\s*\.\d+\)$/.test(bg[1].trim())) continue;
+      assert.equal(bg[1].trim(), "transparent", `${sel.trim()} is filled: ${bg[1]}`);
+    }
+    assert.match(css, /\.tile \{[^}]*border-radius: 10px/);
+  }
+});

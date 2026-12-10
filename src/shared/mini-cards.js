@@ -169,6 +169,9 @@ export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
   return class extends HTMLElement {
     setConfig(config) {
       this._config = config;
+      // A config given again (the redraw asked once a language's translations are in) builds the schema again: its
+      // option labels may have changed for the same config.
+      if (this._memo) delete this._memo.schema;
       this._update();
     }
 
@@ -180,13 +183,10 @@ export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
     _update() {
       if (!this._hass || !this._config) return;
       const lang = rcLang(i18n, this._hass, this._config);
-      // Read by the label and helper callbacks, set once on the form: a language change must reach them too.
+      // Read by the label and helper callbacks: a language change must reach them too.
       this._lang = lang;
       if (!this._form) {
         this._form = document.createElement("ha-form");
-        this._form.computeLabel = (s) => rcT(i18n, this._lang, `ed_${s.name}`);
-        this._form.computeHelper = (s) =>
-          helpers.includes(s.name) ? rcT(i18n, this._lang, `ed_${s.name}_helper`) : undefined;
         this._form.addEventListener("value-changed", (ev) => {
           const config = { ...ev.detail.value };
           for (const k of RC_ENTITY_LISTS) if (k in config) config[k] = rcListKeep(config[k], this._config[k]);
@@ -213,9 +213,23 @@ export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
         for (const [k, auto] of Object.entries(autos)) data[k] ??= auto(h, this._config);
         return data;
       });
-      this._form.schema = rcMemo(memo, "schema", [lang, this._config, h.entities, h.devices, h.areas], () =>
+      const fields = rcMemo(memo, "schema", [lang, this._config, h.entities, h.devices, h.areas], () =>
         schema(lang, h, this._config),
       );
+      // The schema carries translated option labels: set again (with new label and helper functions, so that the
+      // field names are translated again too) only when it or the language changes, e.g. once the language's
+      // translations have loaded after a first render in English.
+      if (fields !== this._fields) {
+        this._fields = fields;
+        const key = JSON.stringify([lang, fields]);
+        if (key !== this._schemaKey) {
+          this._schemaKey = key;
+          this._form.computeLabel = (s) => rcT(i18n, this._lang, `ed_${s.name}`);
+          this._form.computeHelper = (s) =>
+            helpers.includes(s.name) ? rcT(i18n, this._lang, `ed_${s.name}_helper`) : undefined;
+          this._form.schema = fields;
+        }
+      }
     }
   };
 };
