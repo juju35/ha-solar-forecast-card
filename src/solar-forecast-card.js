@@ -640,8 +640,9 @@ class SolarForecastMiniCard extends rcMini(
   SolarForecastCard,
   "solar-forecast-mini-card",
   `
-    .mini > .badge { background: none; }
+    .mini > .badge { position: relative; background: none; }
     .ringb { width: 40px; height: 40px; }
+    .mini > .badge .ringb { position: absolute; inset: 0; pointer-events: none; }
   `,
 ) {
   getCardSize() {
@@ -670,10 +671,14 @@ class SolarForecastMiniCard extends rcMini(
     const L = 2 * Math.PI * 17;
     const ring = `<svg class="ringb" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="color-mix(in srgb, var(--c) 18%, transparent)" stroke-width="4"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--c)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${((L * pct) / 100).toFixed(1)} 999" transform="rotate(-90 20 20)"/></svg>`;
     const c = this._config;
-    this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
+    // `illustration: false`: the plain mini card, like the full card's plain header, the ring around its badge.
+    const banner = c.illustration !== false;
+    if (banner)
+      this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
       <ha-card class="lvl-${m.state} bn${this._dark() ? " dk" : ""}">${this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", ring, m.none ? "" : status)}</ha-card>`;
+    else this._paintMini({ level: m.state, icon: SF_ICONS[m.state], status: m.none ? "" : status, chips, cls: this._dark() ? " dk" : "", ring, bindChips: false });
     const root = this.shadowRoot;
-    if (c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
+    if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
     for (const el of root.querySelectorAll(".r[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
     this._fitPill();
   }

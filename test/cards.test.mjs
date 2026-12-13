@@ -241,6 +241,24 @@ test("mini card: the ring, the chips, and the zoom to the full card", async () =
   assert.match(card.shadowRoot.innerHTML, /class="cells"/);
 });
 
+test("mini card: illustration false is plain collapsed and zoomed, true or omitted keeps the banner", async () => {
+  for (const extra of [{}, { illustration: true }]) {
+    const c = await make("solar-forecast-mini-card", { ...ENTITY, ...extra });
+    assert.match(c.shadowRoot.innerHTML, /class="banner/, JSON.stringify(extra));
+  }
+  const card = await make("solar-forecast-mini-card", { ...ENTITY, ...{ illustration: false } });
+  const html = card.shadowRoot.innerHTML;
+  assert.doesNotMatch(html, /class="banner/, "no banner collapsed");
+  assert.match(html, /<div class="mini">/);
+  assert.match(html, /<span class="st" title="On track">/);
+  assert.match(html, /<div class="badge" title="On track"><svg class="ringb"/, "the ring around the badge");
+  card._zoomed = true;
+  card._sig = null;
+  card._render();
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /class="banner/, "no banner zoomed");
+  assert.match(card.shadowRoot.innerHTML, /class="cells"/);
+});
+
 test("the dark theme darkens the sun's colours", async () => {
   const card = await make("solar-forecast-card", ENTITY, makeHass({ now: NOW, themes: { darkMode: true } }));
   assert.match(card.shadowRoot.innerHTML, /<ha-card class="lvl-on_track dk">/);

@@ -2,7 +2,8 @@
 // A mini card shows what its full card (`Base`) shows on two lines: the room badge, title and status, then one chip
 // per entity. Its zoom button (top right, `zoom: false` removes it) switches it to the full card and back; a click
 // anywhere else brings it back too.
-// The subclass implements `_drawMini(items)`, which builds the chips and calls `_paintMini`.
+// The subclass implements `_drawMini(items)`, which builds the chips and calls `_paintMini` (`ring`: an SVG drawn
+// around the badge).
 // Zoomed in, everything is shown (`only_alerts` and `hide_when_clear` only apply to the compact view). With
 // `alertsOnly`, the compact view always shows only what needs a look (no `only_alerts` option then): quiet entities
 // show once zoomed in.
@@ -64,7 +65,7 @@ export const rcMini = (Base, tag, styles, { alertsOnly = false } = {}) =>
       this._addZoom();
     }
 
-    _paintMini({ level, icon, status, chips, cls = "", allOff = false }) {
+    _paintMini({ level, icon, status, chips, cls = "", allOff = false, ring = "", bindChips = true }) {
       const c = this._config;
       const nav = c.navigation_path;
       // With `allOff` the status is the "turn everything off" button, like the full card's pill.
@@ -75,7 +76,7 @@ export const rcMini = (Base, tag, styles, { alertsOnly = false } = {}) =>
         <style>${RC_BASE_STYLES}${this.constructor.styles}</style>
         <ha-card class="lvl-${level}${cls}">
           <div class="mini">
-            <div class="badge" title="${rcEsc(status)}"><ha-icon icon="${rcEsc(icon)}"></ha-icon></div>
+            <div class="badge" title="${rcEsc(status)}">${ring}<ha-icon icon="${rcEsc(icon)}"></ha-icon></div>
             <div class="body">
               <div class="head${nav ? " nav" : ""}"${nav ? ' role="link" tabindex="0"' : ""}>
                 <div class="title">${rcEsc(c.title || this._areaName() || this._t("title"))}</div>
@@ -88,7 +89,8 @@ export const rcMini = (Base, tag, styles, { alertsOnly = false } = {}) =>
       const root = this.shadowRoot;
       if (nav) rcBindNav(root.querySelector(".head"), nav);
       root.querySelector(".st.action")?.addEventListener("click", (ev) => this._allOff(ev));
-      for (const el of root.querySelectorAll(".r")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
+      // A chip with no entity to open is plain text; `bindChips: false` leaves the chips to the subclass.
+      if (bindChips) for (const el of root.querySelectorAll(".r[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
     }
 
     // Zoom button at the end of the header, top right in both views, added once per render.
