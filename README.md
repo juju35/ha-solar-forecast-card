@@ -38,7 +38,7 @@ A Lovelace card for **solar production forecasts**: today's forecast curve again
 - **Produced, still to come, now**: today's actual production (from the recorder), the forecast energy still to come today, and the power now (the panels' power sensor, else the forecast power)
 - **On track, above or below**: the status compares what was produced with what the forecast expected so far (above 110 %, on track from 85 %, below under that); by night, tomorrow's forecast
 - **The next days**: tomorrow and the day after as thinner ribbons with their totals
-- **Illustrated header**: a house with its panels on a sunny hill; the sun follows its arc through the day and its light runs down to the panels while they produce, a cloud covers it below the forecast, the moon and the stars come out by night; the dark theme darkens the picture
+- **Illustrated header**: a field of solar panels on the hills; the sun follows its arc through the day and its light runs down to the panels while they produce, grey clouds gather around it below the forecast, the moon comes out by night; the dark theme darkens the picture
 - **Mini card**: the share of today's forecast already produced as a ring around the badge, the state, what is still to come and tomorrow; its zoom button opens the full card in place
 - **Tap a number** to open its sensor's history
 - Visual editor for both cards, light and dark themes, 22 languages, no external dependency
