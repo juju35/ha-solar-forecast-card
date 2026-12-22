@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 - 2026-12-22
+
+### Features
+- The illustrated header is redrawn as a field of solar panels, day and night.
+- The sun follows its dashed arc through the day, its rays turning and its light running to the panels while they produce; grey clouds gather around it below the forecast, the moon takes its place once it has set.
+- The picture fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 1.0.8 - 2026-12-13
 
 ### Fixes
