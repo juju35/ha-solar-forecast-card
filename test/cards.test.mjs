@@ -15,7 +15,8 @@ const make = async (tag, config, hass = makeHass({ now: NOW })) => {
   const card = new cards[tag]();
   card.attachShadow();
   const nodes = {};
-  card.shadowRoot.querySelector = (s) => (nodes[s] ||= fakeNode());
+  // No <ha-card> yet at each draw: the whole card is written, for the tests to read.
+  card.shadowRoot.querySelector = (s) => (s === "ha-card" ? null : (nodes[s] ||= fakeNode()));
   card._nodes = nodes;
   card.setConfig({ type: `custom:${tag}`, ...config });
   card.hass = hass;
