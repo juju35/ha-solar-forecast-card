@@ -24,6 +24,7 @@ export class RcCard extends HTMLElement {
     this.toggleAttribute?.("hide-title", config.show_title === false);
     if (!this.shadowRoot) this._attach();
     this._sig = null;
+    this._content = null;
     this._render();
   }
 
@@ -123,14 +124,20 @@ export class RcCard extends HTMLElement {
   // Writes the card, the same <ha-card> from one draw to the next: a new one stays empty until its own first render, a
   // moment later, and _fitPill's measures in between would lay the page out without the card, which moves its scroll
   // position.
+  // The same content again is left alone (false): a sensor's decimals that nothing shows change several times a minute,
+  // and writing the card costs a layout. The caller then has nothing to bind either.
   _fill(className, html) {
+    const content = `${className}\n${html}`;
+    if (content === this._content) return false;
+    this._content = content;
     const card = this.shadowRoot.querySelector("ha-card");
     if (!card) {
       this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style><ha-card class="${className}">${html}</ha-card>`;
-      return;
+      return true;
     }
     card.className = className;
     card.innerHTML = html;
+    return true;
   }
 
   _paint(level, head, tiles, extraClass = "") {
@@ -139,12 +146,13 @@ export class RcCard extends HTMLElement {
     const active = this._byPointer ? null : this.shadowRoot.activeElement;
     const focused = active?.dataset?.id;
     const focusKey = active?.dataset?.k;
-    this._fill(
+    const drawn = this._fill(
       `lvl-${level}${extraClass}${this._tiles() ? " layout-tiles" : ""}`,
       `${head}
         ${tiles ? `<div class="grid" style="--cols:${this._cols()}">${tiles}</div>` : ""}
         ${this._afterGrid()}`,
     );
+    if (!drawn) return false;
     const root = this.shadowRoot;
     root.querySelector(".pill.action")?.addEventListener("click", (ev) => this._allOff(ev));
     if (this._config.navigation_path) rcBindNav(root.querySelector(".head"), this._config.navigation_path);
@@ -154,6 +162,7 @@ export class RcCard extends HTMLElement {
     }
     this._bindAfter(root);
     if (focusKey) root.querySelector(`[data-k="${focusKey}"]`)?.focus({ preventScroll: true });
+    return true;
   }
 
   // What a card adds under its tiles (the Lights card's scenes), and its event wiring.
@@ -222,6 +231,7 @@ export class RcCard extends HTMLElement {
         el.classList.remove("dragging");
         if (!cancelled) drag.end(ev.clientX);
         this._sig = null;
+        this._content = null;
       } else if (!mode && !cancelled) {
         onTap();
       }

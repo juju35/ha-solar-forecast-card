@@ -474,12 +474,10 @@ class SolarForecastCard extends RcCard {
             <div class="tt"><div class="trow"><div class="title">${rcEsc(m.name)}</div>${m.none ? "" : `<span class="pill" title="${rcEsc(status)}" aria-label="${rcEsc(status)}"><span class="pt">${rcEsc(status)}</span></span>`}</div>${subHtml}</div>
           </div>`;
     if (m.none) {
-      this._paint("none", `${head}<div class="box nohr">${rcEsc(this._t("no_forecast"))}</div>`, "", this._dark() ? " dk" : "");
-      this._fitPill();
+      if (this._paint("none", `${head}<div class="box nohr">${rcEsc(this._t("no_forecast"))}</div>`, "", this._dark() ? " dk" : "")) this._fitPill();
       return;
     }
-    this._paint(m.state, head + this._nums(m) + this._ribbon(m), "", this._dark() ? " dk" : "");
-    this._fitPill();
+    if (this._paint(m.state, head + this._nums(m) + this._ribbon(m), "", this._dark() ? " dk" : "")) this._fitPill();
   }
 
   _bindAfter(root) {
@@ -676,9 +674,10 @@ class SolarForecastMiniCard extends rcMini(
     const c = this._config;
     // `illustration: false`: the plain mini card, like the full card's plain header, the ring around its badge.
     const banner = c.illustration !== false;
-    if (banner)
-      this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", ring, m.none ? "" : status));
-    else this._paintMini({ level: m.state, icon: SF_ICONS[m.state], status: m.none ? "" : status, chips, cls: this._dark() ? " dk" : "", ring, bindChips: false });
+    const drawn = banner
+      ? this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", ring, m.none ? "" : status))
+      : this._paintMini({ level: m.state, icon: SF_ICONS[m.state], status: m.none ? "" : status, chips, cls: this._dark() ? " dk" : "", ring, bindChips: false });
+    if (!drawn) return;
     const root = this.shadowRoot;
     if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
     for (const el of root.querySelectorAll(".r[data-id]")) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
