@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 - 2026-12-27
+
+### Performance
+- The card is no longer written again when an update changes nothing it shows, such as a sensor's last decimals.
+
 ## 1.1.1 - 2026-12-26
 
 ### Fixes
