@@ -12,6 +12,9 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-solar-forecast-card/main/images/icon.svg" alt="Solar Forecast Card" width="120"></p>
 
+<p align="center">💛 <b>Free and open source.</b> Support my work with a coffee or a <a href="https://github.com/juju35/ha-solar-forecast-card">star on GitHub ⭐</a><br>
+<a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="36"></a></p>
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/juju35/ha-solar-forecast-card/main/images/forecast-solar.png" alt="Forecast.Solar" height="24">&nbsp;&nbsp;
   <img src="https://raw.githubusercontent.com/juju35/ha-solar-forecast-card/main/images/solcast.png" alt="Solcast PV Forecast" height="24">&nbsp;&nbsp;
